@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>멍냥선반 펫 쇼핑몰</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE 경쾌한 동네 펫숍
+   IDEA 상품이 나무 선반 위에 서 있고 선반 턱에 가격표가 붙은 가게
+   PICTURE 선반 너머로 고개를 내민 고양이와 강아지, 누르면 해당 코너로
+   COLOUR 하늘 #9ed3f0, 노랑 #ffd43b, 토마토 #d8341c, 나무 #d39a60 / TYPE Do Hyeon + IBM Plex Sans KR
+   LAYOUT 좌우 두 색면, 그 아래 바로 진열대. 휴대폰은 2열 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#18161f);--ink:light-dark(#1f1a2b,#f4f0ea);--soft:light-dark(#625c70,#b5aebf);--line:light-dark(#d9d5e0,#403b4c);--cat:light-dark(#9ed3f0,#1d4c68);--dog:light-dark(#ffd43b,#6a5200);--red:light-dark(#d8341c,#ff7a62);--btn:#d0301a;--wood:light-dark(#d39a60,#8a5d33);--wood2:light-dark(#b0763e,#653f1e);--pale:light-dark(#f5f3f8,#24212d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3,.disp{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.main{background:var(--btn);color:#fff;font-weight:700;border-radius:8px;padding:10px 20px}.main:hover{background:#b02612}.main:disabled{background:var(--line);color:var(--soft);cursor:not-allowed}
+.sub{border:2px solid var(--ink);border-radius:8px;padding:8px 16px;font-weight:700}.sub:hover{background:var(--pale)}
+.price{white-space:nowrap;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;align-items:center;gap:8px 18px;padding-block:10px;flex-wrap:wrap}
+.top h1{font-size:32px}.top form{flex:1 1 220px;position:relative}
+.top input{width:100%;height:46px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 14px;font-size:16px}
+.top nav{display:flex;gap:4px;margin-left:auto}.top nav button{padding:0 10px;font-weight:500;border-radius:8px}.top nav button:hover{background:var(--pale)}
+.top b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--btn);color:#fff;font-size:14px;padding:0 6px}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;text-align:center;padding:6px 16px}
+@media(max-width:640px){.top form{order:3;flex-basis:100%}.top h1{font-size:28px}.top nav button{padding:0 7px}}
+</style>
+<div class="demo">준비 중인 매장입니다. 상품과 가격은 예시이며 실제 결제는 되지 않습니다.</div>
+<header class="wrap top"><h1>멍냥선반</h1>
+<form id="sf" role="search"><input id="q" type="search" placeholder="사료, 장난감, 하네스 검색" aria-label="상품 검색"></form>
+<nav><button id="openOrders">주문내역</button><button id="openCart">장바구니 <b id="cnt">0</b></button></nav></header>
+<style>
+.duo{display:grid;grid-template-columns:1fr 1fr;border-bottom:16px solid var(--wood);box-shadow:0 8px 0 var(--wood2);margin-bottom:8px}
+.duo button{display:grid;grid-template-rows:auto 1fr;padding:clamp(16px,2.6vw,32px) 0 0;overflow:hidden;text-align:center;justify-items:center}
+.duo button:focus-visible{outline-offset:-5px}
+.dc{background:var(--cat)}.dd{background:var(--dog)}
+.duo h2{font-size:clamp(26px,4.6vw,48px)}.duo p{margin:4px 0 8px;font-size:16px}
+.duo svg{display:block;width:min(100%,420px);align-self:end;transform:translateY(16%);transition:transform .25s}
+.duo button:hover svg,.duo button[aria-pressed=true] svg{transform:translateY(0)}
+@media(max-width:600px){.duo p{display:none}.duo h2{margin-bottom:12px}}
+</style>
+<div class="duo">
+<button class="dc" data-pet="cat" aria-pressed="false"><span><h2>고양이 코너</h2><p>사냥놀이부터 화장실까지</p></span>
+<svg viewBox="0 0 400 220" aria-hidden="true"><path d="M88 150 84 30q2-14 14-6l70 46zM312 150l4-120q-2-14-14-6l-70 46z" fill="#e98a32"/><path d="M104 96 102 52l40 28zM296 96l2-44-40 28z" fill="#f7b6a0"/><ellipse cx="200" cy="166" rx="126" ry="108" fill="#f2a04a"/><path d="M200 58v50M170 62l6 38M230 62l-6 38M80 150l36 8M78 178l36 0M320 150l-36 8M322 178l-36 0" stroke="#c96a1b" stroke-width="11" stroke-linecap="round"/><ellipse cx="200" cy="198" rx="56" ry="42" fill="#fff1dd"/><ellipse cx="148" cy="148" rx="21" ry="24" fill="#fff"/><ellipse cx="252" cy="148" rx="21" ry="24" fill="#fff"/><ellipse cx="152" cy="150" rx="12" ry="20" fill="#221a2c"/><ellipse cx="248" cy="150" rx="12" ry="20" fill="#221a2c"/><circle cx="156" cy="142" r="5" fill="#fff"/><circle cx="252" cy="142" r="5" fill="#fff"/><path d="M188 176h24l-12 13z" fill="#d9573f"/><path d="M200 189v8m0 0q-10 10-20 2m20-2q10 10 20 2" stroke="#6b3713" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M132 190l-62-8M132 200l-62 8M268 190l62-8M268 200l62 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="62" y="190" width="74" height="60" rx="32" fill="#f8b566"/><rect x="264" y="190" width="74" height="60" rx="32" fill="#f8b566"/><path d="M88 206v14M110 206v14M290 206v14M312 206v14" stroke="#c96a1b" stroke-width="4" stroke-linecap="round"/></svg></button>
+<button class="dd" data-pet="dog" aria-pressed="false"><span><h2>강아지 코너</h2><p>산책 준비부터 간식까지</p></span>
+<svg viewBox="0 0 400 220" aria-hidden="true"><ellipse cx="200" cy="160" rx="118" ry="114" fill="#fff6e8"/><path d="M200 46a118 114 0 0 1 118 114q-4 40-30 50-54-40-60-164z" fill="#9c5a2e"/><path d="M128 66Q60 34 50 110q-6 76 34 92 30-30 26-84 2-30 18-52z" fill="#7b421d"/><path d="M272 66q68-32 78 44 6 76-34 92-30-30-26-84-2-30-18-52z" fill="#7b421d"/><ellipse cx="200" cy="192" rx="66" ry="48" fill="#fff"/><circle cx="152" cy="138" r="18" fill="#221a2c"/><circle cx="248" cy="138" r="18" fill="#221a2c"/><circle cx="158" cy="132" r="6" fill="#fff"/><circle cx="254" cy="132" r="6" fill="#fff"/><path d="M132 112q14-14 32-6M268 112q-14-14-32-6" stroke="#5d3013" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M184 196h32v20q0 20-16 20t-16-20z" fill="#ef6f6c"/><rect x="174" y="158" width="52" height="30" rx="15" fill="#221a2c"/><ellipse cx="190" cy="166" rx="8" ry="4" fill="#6d6479"/><path d="M200 188v8m0 0q-18 14-34-2m34 2q18 14 34-2" stroke="#221a2c" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="56" y="192" width="76" height="60" rx="32" fill="#fff6e8"/><rect x="268" y="192" width="76" height="60" rx="32" fill="#b06a38"/><path d="M82 208v14M106 208v14" stroke="#c9b396" stroke-width="4" stroke-linecap="round"/><path d="M294 208v14M318 208v14" stroke="#7b421d" stroke-width="4" stroke-linecap="round"/></svg></button>
+</div>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:24px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 420px}
+.chips button{padding:0 14px;border-radius:22px;border:2px solid var(--line);font-weight:500}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+select{min-height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}
+#found{margin:0;color:var(--soft)}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:26px;padding-block:8px 40px}
+@media(max-width:960px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.item{position:relative;display:flex;flex-direction:column}
+.pic{display:block;width:100%;padding:16px 12px 0;border-bottom:12px solid var(--wood);box-shadow:0 5px 0 var(--wood2)}
+.pic svg{display:block;width:min(82%,200px);margin:auto;transition:transform .2s;transform-origin:50% 100%}.pic:hover svg{transform:scale(1.06)}
+.pic:focus-visible{outline-offset:-3px}
+.tag{align-self:flex-start;margin:0 0 0 14px;position:relative;background:light-dark(#fff,#f4f0ea);color:#1f1a2b;border:2px solid #1f1a2b;border-radius:4px;padding:2px 10px;font:22px/1.2 "Do Hyeon",sans-serif;white-space:nowrap;margin-top:-8px}
+.tag del{font:400 13px "IBM Plex Sans KR",sans-serif;color:#625c70;margin-right:5px}
+.info{padding:8px 14px 0;display:flex;flex-direction:column;flex:1}
+.info h3{font:500 16px/1.4 "IBM Plex Sans KR",sans-serif}.info p{margin:0;font-size:14px;color:var(--soft);flex:1}
+.info button{margin-top:10px;width:100%;padding:8px}
+.heart{position:absolute;right:6px;top:4px;width:44px}.heart path{fill:var(--bg);stroke:var(--ink);stroke-width:2}.heart[aria-pressed=true] path{fill:var(--red);stroke:var(--red)}
+.flag{position:absolute;left:12px;top:10px;background:var(--btn);color:#fff;font-size:13px;font-weight:700;border-radius:4px;padding:2px 8px}.out .pic svg{filter:grayscale(1);opacity:.5}.out .flag{background:#625c70}
+.none{grid-column:1/-1;text-align:center;padding:48px 0}
+</style>
+<main class="wrap" id="list"><div class="bar"><div class="chips" id="chips"></div><p id="found" aria-live="polite"></p>
+<select id="sort" aria-label="정렬"><option value="rec">추천순</option><option value="low">낮은 가격순</option><option value="high">높은 가격순</option><option value="sale">할인율순</option></select></div>
+<div class="shelf" id="shelf"></div></main>
+<style>
+footer{background:var(--dog);padding-block:32px}footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}footer h3{font-size:22px;margin-bottom:6px}footer p{margin:0}@media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:14px;overflow:auto}
+dialog::backdrop{background:rgb(20 14 30/.6)}
+dialog.side{margin:0 0 0 auto;width:min(460px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 8px 20px;position:sticky;top:0;background:var(--bg);z-index:1}.dh h2{font-size:26px}.x{padding:0 12px;font-weight:500}
+.db{padding:4px 20px 24px}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:24px}.det .art{align-self:stretch;display:grid;align-items:end;border-bottom:14px solid var(--wood);border-radius:8px 8px 0 0;padding:20px 20px 0}.det .art svg{width:min(100%,260px);margin:auto auto 0;display:block}
+.det dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0}.det dt{color:var(--soft)}.det dd{margin:0}
+.det select{width:100%;margin-bottom:10px}.big{font:34px/1.1 "Do Hyeon",sans-serif;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:8px}.qty button{width:44px;font-size:20px}.qty span{min-width:28px;text-align:center}
+@media(max-width:600px){.det{grid-template-columns:1fr}.det .art svg{width:150px}}
+.ln{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.ln svg{width:72px}.ln div.r{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}.ln small,.hint{color:var(--soft);font-size:14px}
+.sum{display:flex;justify-content:space-between;margin:6px 0}.sum.t{font-weight:700;font-size:20px;border-top:2px solid var(--ink);padding-top:10px}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 4px}.meter i{display:block;height:100%;background:var(--btn)}
+.wide{width:100%;margin-top:12px}
+form.co label{display:block;font-weight:500;margin-top:12px}form.co input:not([type=radio],[type=checkbox]),form.co select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}form.co .rad{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}.rad input{width:20px;height:20px;accent-color:var(--btn)}
+#toast{position:fixed;inset:auto 0 24px;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;border:0}
+</style>
+<footer><div class="wrap"><div><h3>배송</h3><p>3만원 이상 무료, 미만은 3,000원입니다. 평일 오후 2시 전 주문은 당일 출고합니다.</p></div><div><h3>교환과 반품</h3><p>받은 날부터 7일 안에 신청할 수 있습니다. 개봉한 사료와 간식은 단순 변심 반품이 어렵습니다.</p></div><div><h3>멍냥선반</h3><p>고양이와 강아지 용품 전문점. 사업자 정보와 고객센터 번호는 정식 오픈 때 안내합니다.</p></div></div></footer>
+<dialog id="dDet" aria-label="상품 상세"></dialog><dialog id="dCart" class="side" aria-label="장바구니"></dialog><dialog id="dCo" aria-label="주문"></dialog><dialog id="dOrd" aria-label="주문내역"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>{
+const $=i=>document.getElementById(i),won=n=>n.toLocaleString('ko-KR')+'원';
+// 그림: 종류별 함수. a=주색, b=보조색
+const face={cat:'<path d="M44 74V58l10 8h12l10-8v16a16 15 0 0 1-32 0z" fill="#fff"/><circle cx="54" cy="74" r="2.6"/><circle cx="66" cy="74" r="2.6"/><path d="M57 80h6l-3 3z"/>',dog:'<ellipse cx="60" cy="72" rx="16" ry="16" fill="#fff"/><path d="M46 60q-10 4-6 22 8-4 8-16zM74 60q10 4 6 22-8-4-8-16z" fill="#fff"/><circle cx="54" cy="70" r="2.6"/><circle cx="66" cy="70" r="2.6"/><ellipse cx="60" cy="77" rx="4" ry="3"/>'};
+const art={
+bag:(a,b,p)=>`<path d="M28 18h64l-4 12 8 80q0 6-6 6H30q-6 0-6-6l8-80z" fill="${a}"/><path d="M84 18h8l-4 12 8 80q0 6-6 6H80z" fill="#0002"/><path d="M28 18h64l-3 10H31z" fill="${b}"/><circle cx="60" cy="72" r="25" fill="${b}"/>${face[p]}<path d="M44 106h32" stroke="#fff" stroke-width="5"/>`,
+can:(a,b,p)=>`<rect x="26" y="50" width="68" height="62" fill="${a}"/><rect x="80" y="50" width="14" height="62" fill="#0002"/><circle cx="60" cy="73" r="22" fill="${b}"/>${face[p]}<ellipse cx="60" cy="112" rx="34" ry="5" fill="${a}"/><ellipse cx="60" cy="50" rx="34" ry="9" fill="#d5d9de"/><ellipse cx="60" cy="50" rx="27" ry="6" fill="#aeb5bd"/><path d="M60 50q8-6 16-2" stroke="#78818b" stroke-width="3" fill="none"/>`,
+stick:(a,b)=>[0,1,2].map(i=>`<g transform="translate(${24+i*25} 0) rotate(${(i-1)*5} 12 112)"><rect y="24" width="22" height="92" rx="4" fill="${i%2?b:a}"/><path d="M0 24h22v10H0z" fill="#0002"/><path d="M4 66q7-9 14 0q-7 9-14 0l-3-5v10z" fill="#fff"/></g>`).join(''),
+wand:(a,b)=>`<path d="M30 116 70 22" stroke="#b0763e" stroke-width="6" stroke-linecap="round"/><path d="M70 22q28-8 24 44" stroke="${b}" stroke-width="3" fill="none"/><path d="M94 62q-20 14-14 46 10-8 12-22 2 18 14 26 4-32-12-50z" fill="${a}"/><circle cx="94" cy="64" r="9" fill="${b}"/>`,
+tower:(a,b)=>`<rect x="18" y="106" width="84" height="10" rx="3" fill="${a}"/><rect x="46" y="28" width="18" height="78" fill="#dcb98c"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M46 ${36+i*10}h18" stroke="#b68d58" stroke-width="3"/>`).join('')}<rect x="56" y="66" width="44" height="40" rx="6" fill="${b}"/><circle cx="78" cy="88" r="13" fill="#3a2b2b"/><rect x="24" y="18" width="62" height="14" rx="7" fill="${a}"/><rect x="14" y="54" width="46" height="10" rx="5" fill="${a}"/>`,
+box:(a,b)=>`<path d="M16 62q0-38 44-38t44 38z" fill="${a}"/><path d="M14 62h92l-8 50q0 4-5 4H27q-5 0-5-4z" fill="${b}"/><path d="M36 66q0-30 24-30t24 30v16H36z" fill="#3a3340"/><path d="M36 74q12-6 24 0t24 0v8H36z" fill="#e8dcc2"/>`,
+ball:(a,b)=>`<circle cx="42" cy="92" r="24" fill="${a}"/><path d="M22 80q20 4 18 35M50 70q-2 20 15 27" stroke="#fff" stroke-width="4" fill="none"/><circle cx="84" cy="96" r="20" fill="${b}"/><path d="M68 86q16 4 14 29" stroke="#fff" stroke-width="4" fill="none"/><circle cx="66" cy="58" r="20" fill="${a}"/><path d="M50 47q20 8 18 31" stroke="#fff" stroke-width="4" fill="none"/>`,
+rope:(a,b)=>`<path d="M26 100 92 42" stroke="${a}" stroke-width="16" stroke-linecap="round"/><path d="M26 100 92 42" stroke="${b}" stroke-width="16" stroke-dasharray="8 10"/><circle cx="28" cy="98" r="15" fill="${a}"/><circle cx="90" cy="44" r="15" fill="${a}"/><path d="M18 106l-8 8M26 112l-4 4M98 34l10-10M102 44l10-2" stroke="${b}" stroke-width="6" stroke-linecap="round"/>`,
+harness:(a,b)=>`<path d="M30 40q30-34 60 0l8 44q-38 40-76 0z" fill="${a}"/><path d="M46 46q14-14 28 0l2 20q-16 14-32 0z" fill="var(--bg)"/><path d="M22 84q38 40 76 0" stroke="${b}" stroke-width="9" fill="none"/><rect x="50" y="94" width="20" height="18" rx="4" fill="#33303c"/><circle cx="60" cy="80" r="6" fill="none" stroke="#b9bec6" stroke-width="4"/>`,
+bed:(a,b)=>`<ellipse cx="60" cy="92" rx="54" ry="24" fill="${a}"/><ellipse cx="60" cy="84" rx="54" ry="22" fill="${a}"/><ellipse cx="60" cy="84" rx="54" ry="22" fill="#fff3"/><ellipse cx="60" cy="86" rx="38" ry="13" fill="${b}"/><path d="M30 90q30 14 60 0" stroke="#0002" stroke-width="3" fill="none"/>`,
+fountain:(a,b)=>`<path d="M18 74h84l-6 36q-1 6-7 6H31q-6 0-7-6z" fill="${a}"/><ellipse cx="60" cy="74" rx="42" ry="12" fill="${b}"/><path d="M60 74V44" stroke="${a}" stroke-width="12"/><circle cx="60" cy="44" r="9" fill="${a}"/><path d="M60 38q-26-8-26 36M60 38q26-8 26 36" stroke="#58b4e6" stroke-width="5" fill="none"/>`,
+carrier:(a,b)=>`<path d="M38 46q0-26 22-26t22 26" stroke="#33303c" stroke-width="7" fill="none"/><rect x="12" y="42" width="96" height="74" rx="18" fill="${a}"/><rect x="28" y="56" width="64" height="46" rx="10" fill="#2b2733"/>${face.cat}<path d="M40 56v46M52 56v46M68 56v46M80 56v46" stroke="${b}" stroke-width="2"/>`,
+bottle:(a,b,p)=>`<rect x="48" y="14" width="24" height="18" rx="4" fill="#33303c"/><path d="M72 18h16" stroke="#33303c" stroke-width="7"/><rect x="30" y="32" width="60" height="84" rx="14" fill="${a}"/><rect x="76" y="38" width="8" height="70" rx="4" fill="#fff4"/><circle cx="60" cy="74" r="23" fill="${b}"/>${face[p]}`,
+pads:(a,b)=>`<rect x="14" y="44" width="92" height="72" rx="8" fill="${a}"/><path d="M14 64h92v24H14z" fill="${b}"/>${[0,1,2,3].map(i=>`<rect x="${24}" y="${20+i*7}" width="72" height="8" rx="3" fill="${i%2?'#fff':'#cfe6f3'}" stroke="#9cc4da"/>`).join('')}<circle cx="60" cy="78" r="6" fill="#fff"/><circle cx="50" cy="70" r="3" fill="#fff"/><circle cx="60" cy="67" r="3" fill="#fff"/><circle cx="70" cy="70" r="3" fill="#fff"/>`
+};
+const svg=p=>`<svg viewBox="0 0 120 116" aria-hidden="true">${art[p.art](p.a,p.b,p.pet)}</svg>`;
+const P=[
+['c1','cat','사료','닭고기 실내묘 사료','실내 생활묘용 건식 사료',28900,24900,'bag','#3579b8','#1d3f66',[['2kg',0],['5kg',29000]],'1세 이상 성묘','국내산 닭고기, 쌀, 타우린'],
+['d1','dog','사료','연어 감자 소형견 사료','작은 입에 맞춘 8mm 알갱이',32000,32000,'bag','#d9512c','#8f2a12',[['2kg',0],['6kg',46000]],'소형견 전 연령','연어, 감자, 완두'],
+['c2','cat','장난감','깃털 낚싯대','교체 깃털 2개가 들어 있어요',8900,6900,'wand','#e0457b','#3b9aa8',[['핑크',0]],'보호자와 함께 사용','대나무, 천연 깃털'],
+['d2','dog','외출','산책 하네스','목을 누르지 않는 조끼형',26000,21900,'harness','#2f7d5b','#f0b429',[['S 가슴둘레 32~42cm',0],['M 가슴둘레 42~54cm',2000],['L 가슴둘레 54~68cm',4000]],'소형견~중형견','폴리에스터 메시'],
+['c3','cat','간식','짜먹는 간식 30개','참치 맛과 닭고기 맛 혼합',15900,12900,'stick','#e2702c','#4d8fc4',[['30개입',0],['60개입',11000]],'6개월 이상','참치, 닭가슴살'],
+['d3','dog','장난감','삑삑 공 3개 세트','던지고 물고 소리 나는 천연고무 공',9900,9900,'ball','#86b81f','#d9512c',[['지름 6cm',0],['지름 8cm',2000]],'모든 견종','천연고무'],
+['c4','cat','리빙','원목 캣타워','숨숨집이 달린 3단, 높이 120cm',89000,74900,'tower','#b98a5a','#6f8f9c',[['3단 120cm',0]],'7kg 이하 2마리','자작 합판, 삼줄'],
+['d4','dog','위생','배변패드 100장','흡수가 빠른 두꺼운 패드',23900,19900,'pads','#4a8fc0','#1f5c8a',[['중형 45×60cm',0],['대형 60×75cm',6000]],'모든 견종','펄프, 고흡수성 수지'],
+['c5','cat','위생','후드형 고양이 화장실','모래 튐을 줄이는 덮개형',39000,39000,'box','#eef0f2','#7c8fa3',[['화이트',0]],'8kg 이하','폴리프로필렌'],
+['d5','dog','간식','황태 트릿 캔','한입 크기로 자른 동결건조 황태',14500,14500,'can','#e5b02e','#a8531e',[['100g',0]],'6개월 이상','국내 가공 황태 100%'],
+['c6','cat','리빙','순환 정수기 2L','흐르는 물을 좋아하는 고양이에게',45000,36900,'fountain','#6a8fa8','#a9dcf2',[['2L',0]],'다묘 가정 가능','ABS, 활성탄 필터'],
+['d6','dog','리빙','도넛 방석','턱을 기대기 좋은 둥근 테두리',42000,34900,'bed','#b0704f','#f0dcc0',[['지름 60cm',0],['지름 80cm',13000]],'15kg 이하','폴리에스터, 커버 분리 세탁'],
+['c7','cat','외출','이동 가방','병원 갈 때 위로도 열리는 가방',48000,48000,'carrier','#6f5aa0','#cfc4e8',[['7kg 이하',0]],'7kg 이하','옥스퍼드 원단',1],
+['d7','dog','위생','오트밀 샴푸','향이 약하고 잘 헹궈지는 샴푸',18000,15900,'bottle','#e6cfa0','#9a6b2f',[['500ml',0]],'8주 이상','귀리 추출물'],
+['c8','cat','간식','참치 습식 캔','국물이 넉넉한 주식 보조 캔',2400,1900,'can','#2f8f9d','#17525c',[['1개 80g',0],['24개 묶음',38100]],'전 연령','참치 흰살, 가다랑어 육수'],
+['d8','dog','장난감','터그 로프','줄다리기 놀이용 면 매듭',7900,7900,'rope','#3a6fb0','#e8e2d4',[['35cm',0]],'중형견까지','면 100%']
+].map(([id,pet,kind,name,desc,was,price,art,a,b,opts,fit,mat,out])=>({id,pet,kind,name,desc,was,price,art,a,b,opts,fit,mat,out}));
+const by=id=>P.find(p=>p.id===id),off=p=>Math.round((1-p.price/p.was)*100);
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('mn_'+k));return Array.isArray(v)?v:d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('mn_'+k,JSON.stringify(v))}catch(e){}};
+let cart=load('cart',[]).filter(c=>by(c.id)&&by(c.id).opts[c.o]&&c.n>0),wish=load('wish',[]),orders=load('orders',[]),pet='',kind='',det=null,buy=null;
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;try{t.hidePopover()}catch(e){}try{t.showPopover()}catch(e){}clearTimeout(tt);tt=setTimeout(()=>{try{t.hidePopover()}catch(e){}},2200)};
+const kinds=['','사료','간식','장난감','위생','리빙','외출','찜'];
+function list(){
+ $('chips').innerHTML=kinds.map(k=>`<button data-kind="${k}" aria-pressed="${k===kind}">${k||'전체'}</button>`).join('');
+ document.querySelectorAll('.duo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pet===pet));
+ const q=$('q').value.trim().toLowerCase(),s=$('sort').value;
+ let r=P.filter(p=>(!pet||p.pet===pet)&&(!kind||(kind==='찜'?wish.includes(p.id):p.kind===kind))&&q.split(/\s+/).every(w=>(p.name+p.desc+p.kind+(p.pet==='cat'?'고양이':'강아지')).toLowerCase().includes(w)));
+ if(s==='low')r.sort((a,b)=>a.price-b.price);if(s==='high')r.sort((a,b)=>b.price-a.price);if(s==='sale')r.sort((a,b)=>off(b)-off(a));
+ $('found').textContent=(pet?(pet==='cat'?'고양이 ':'강아지 '):'')+`상품 ${r.length}개`;
+ $('shelf').innerHTML=r.map(p=>`<article class="item ${p.out?'out':''}"><button class="pic" data-det="${p.id}" aria-label="${p.name} 자세히 보기">${svg(p)}</button>${p.out?'<span class="flag">품절</span>':off(p)?`<span class="flag">${off(p)}% 할인</span>`:''}<button class="heart" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="${p.name} 찜"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-2 7-10 13z"/></svg></button><div class="tag">${off(p)?`<del>${p.was.toLocaleString()}</del>`:''}${won(p.price)}</div><div class="info"><h3>${p.name}</h3><p>${p.desc}</p><button class="sub" ${p.out?'disabled':''} data-${p.opts.length>1?'det':'add'}="${p.id}">${p.out?'품절':p.opts.length>1?'옵션 선택':'담기'}</button></div></article>`).join('')||`<div class="none"><p>${kind==='찜'?'찜한 상품이 여기에 모입니다. 상품의 하트를 눌러 보세요.':'조건에 맞는 상품이 없습니다.'}</p><button class="sub" data-reset>전체 상품 보기</button></div>`;
+}
+const head=t=>`<div class="dh"><h2>${t}</h2><button class="x" data-close>닫기</button></div>`;
+const open=d=>{if(!d.open)d.showModal();d.scrollTop=0},shut=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+function detail(id){det={id,o:0,n:1};const p=by(id);
+ $('dDet').innerHTML=head(p.name)+`<div class="db det"><div class="art" style="background:var(--${p.pet})">${svg(p)}</div><div><p style="margin:0">${p.desc}</p><dl><dt>추천</dt><dd>${p.fit}</dd><dt>${['사료','간식'].includes(p.kind)?'원료':'소재'}</dt><dd>${p.mat}</dd><dt>배송</dt><dd>3만원 이상 무료</dd></dl><label for="opt">옵션</label><select id="opt">${p.opts.map((o,i)=>`<option value="${i}">${o[0]} (${won(p.price+o[1])})</option>`).join('')}</select><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="qty"><button data-dq="-1" aria-label="수량 줄이기">−</button><span id="dn">1</span><button data-dq="1" aria-label="수량 늘리기">+</button></span><span class="big" id="dt"></span></div><div class="acts"><button class="sub" id="dAdd" ${p.out?'disabled':''}>장바구니 담기</button><button class="main" id="dBuy" ${p.out?'disabled':''}>${p.out?'품절':'바로 구매'}</button></div></div></div>`;
+ dtot();open($('dDet'))}
+const unit=c=>by(c.id).price+by(c.id).opts[c.o][1];
+function dtot(){$('dn').textContent=det.n;$('dt').textContent=won(unit(det)*det.n)}
+function add(id,o,n){const c=cart.find(c=>c.id===id&&c.o===o);if(c)c.n=Math.min(10,c.n+n);else cart.push({id,o,n});upd();toast(by(id).name+' 담았습니다')}
+const tot=L=>{const s=L.reduce((t,c)=>t+unit(c)*c.n,0),f=s&&s<30000?3000:0;return{s,f,t:s+f}};
+const sums=x=>`<div class="sum"><span>상품 금액</span><span class="price">${won(x.s)}</span></div><div class="sum"><span>배송비</span><span class="price">${x.f?won(x.f):'무료'}</span></div><div class="sum t"><span>결제 금액</span><span class="price">${won(x.t)}</span></div>`;
+function upd(){save('cart',cart);$('cnt').textContent=cart.reduce((t,c)=>t+c.n,0)}
+function drawCart(){const x=tot(cart);
+ $('dCart').innerHTML=head('장바구니')+`<div class="db">${cart.length?`<div class="meter"><i style="width:${Math.min(100,x.s/300)}%"></i></div><span class="hint">${x.f?won(30000-x.s)+' 더 담으면 무료배송':'무료배송이 적용됐습니다'}</span>${cart.map((c,i)=>{const p=by(c.id);return`<div class="ln">${svg(p)}<div><b>${p.name}</b><br><small>${p.opts[c.o][0]}</small><div class="r"><span class="qty"><button data-cq="${i},-1" aria-label="수량 줄이기">−</button><span>${c.n}</span><button data-cq="${i},1" aria-label="수량 늘리기">+</button></span><span class="price">${won(unit(c)*c.n)}</span><button class="x" data-rm="${i}">삭제</button></div></div></div>`}).join('')}<div style="margin-top:16px">${sums(x)}</div><button class="main wide" id="goCo">주문하기</button>`:'<p>아직 담은 상품이 없습니다.</p><button class="sub" data-close>상품 둘러보기</button>'}</div>`}
+function checkout(L,direct){buy={L,direct};const x=tot(L);shut();
+ $('dCo').innerHTML=head('주문하기')+`<form class="db co" id="coF"><p class="hint" style="margin:0">연습 주문입니다. 입력한 배송 정보는 저장되거나 전송되지 않습니다.</p><div style="margin:10px 0">${L.map(c=>`<div class="sum"><span>${by(c.id).name}, ${by(c.id).opts[c.o][0]} × ${c.n}</span><span class="price">${won(unit(c)*c.n)}</span></div>`).join('')}</div>${sums(x)}<label for="nm">받는 분</label><input id="nm" required autocomplete="name"><label for="ph">휴대폰 번호</label><input id="ph" required type="tel" autocomplete="tel" pattern="01[0-9][\\- ]?[0-9]{3,4}[\\- ]?[0-9]{4}" title="010-1234-5678 형식으로 입력해 주세요" placeholder="010-1234-5678"><label for="ad">주소</label><input id="ad" required autocomplete="street-address"><label for="ms">배송 메모</label><select id="ms"><option>문 앞에 놓아 주세요</option><option>벨 누르지 말아 주세요. 아이가 놀라요</option><option>경비실에 맡겨 주세요</option></select><fieldset><legend>결제 방법</legend>${['신용카드','간편결제','무통장입금'].map((m,i)=>`<label class="rad"><input type="radio" name="pay" value="${m}" ${i?'':'checked'}>${m}</label>`).join('')}</fieldset><label class="rad"><input type="checkbox" id="ag" required>주문 내용을 확인했습니다</label><button class="main wide">${won(x.t)} 주문하기</button></form>`;open($('dCo'))}
+function showOrders(done){const d=$('dOrd');shut();
+ d.innerHTML=head(done?'주문이 접수됐습니다':'주문내역')+`<div class="db">${orders.length?`<p class="hint" style="margin:0">연습 주문이며 이 브라우저에만 보관됩니다.</p>`+orders.map((o,i)=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="sum"><b data-no="${i}"></b><b data-st="${i}"></b></div><div data-it="${i}"></div><div class="sum"><span data-tt="${i}"></span>${o.st==='상품 준비 중'?`<button class="x" data-cancel="${i}">주문 취소</button>`:''}</div></div>`).join(''):'<p>아직 주문이 없습니다.</p><button class="sub" data-close>상품 둘러보기</button>'}</div>`;
+ orders.forEach((o,i)=>{const g=(k,v)=>d.querySelector(`[data-${k}="${i}"]`).textContent=v;g('no',o.no);g('st',o.st);g('it',o.items);g('tt',`${o.date}, ${o.pay}, ${won(o.t)}`)});open(d)}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target.tagName==='DIALOG'&&e.target.id!=='dCo'){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}return}const s=t.dataset;
+ if('pet'in s){pet=pet===s.pet?'':s.pet;list()}
+ else if('kind'in s){kind=s.kind;list();document.querySelector(`[data-kind="${kind}"]`).focus()}
+ else if('det'in s)detail(s.det)
+ else if('add'in s)add(s.add,0,1)
+ else if('wish'in s){const on=!wish.includes(s.wish);wish=on?[...wish,s.wish]:wish.filter(w=>w!==s.wish);save('wish',wish);t.setAttribute('aria-pressed',on);if(kind==='찜')list()}
+ else if('reset'in s){pet=kind='';$('q').value='';list()}
+ else if('close'in s)t.closest('dialog').close()
+ else if('dq'in s){det.n=Math.max(1,Math.min(10,det.n+ +s.dq));dtot()}
+ else if('cq'in s){const[i,d]=s.cq.split(',').map(Number);cart[i].n=Math.max(1,Math.min(10,cart[i].n+d));upd();const y=$('dCart').scrollTop;drawCart();$('dCart').scrollTop=y;$('dCart').querySelector(`[data-cq="${s.cq}"]`).focus()}
+ else if('rm'in s){cart.splice(+s.rm,1);upd();drawCart()}
+ else if('cancel'in s){orders[+s.cancel].st='주문 취소';save('orders',orders);showOrders()}
+ else if(t.id==='dAdd'){add(det.id,det.o,det.n);$('dDet').close()}
+ else if(t.id==='dBuy')checkout([{...det}],true)
+ else if(t.id==='openCart'){drawCart();open($('dCart'))}
+ else if(t.id==='goCo')checkout(cart.map(c=>({...c})))
+ else if(t.id==='openOrders')showOrders()});
+document.addEventListener('change',e=>{if(e.target.id==='opt'){det.o=+e.target.value;dtot()}if(e.target.id==='sort')list()});
+$('q').addEventListener('input',list);
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){list();$('list').scrollIntoView();return}
+ if(e.target.id!=='coF')return;const n=new Date(),z=v=>String(v).padStart(2,'0'),first=buy.L[0],k=buy.L.length;
+ orders.unshift({no:`MN${String(n.getFullYear()).slice(2)}${z(n.getMonth()+1)}${z(n.getDate())}-${z(n.getHours())}${z(n.getMinutes())}${z(n.getSeconds())}`,date:n.toLocaleDateString('ko-KR'),items:buy.L.map(c=>`${by(c.id).name} ${c.n}개`).join(', '),t:tot(buy.L).t,pay:e.target.elements.pay.value,st:'상품 준비 중'});
+ save('orders',orders);if(!buy.direct){cart=[];upd()}showOrders(true)});
+upd();list();
+}</script></body></html>
