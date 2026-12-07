@@ -26,7 +26,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 async function stripe(path, form) {
   const r = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: form ? 'POST' : 'GET',
-    headers: { Authorization: `Bearer ${keyOf()}`, ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) },
+    headers: { Authorization: `Bearer ${keyOf()}`, 'Stripe-Version': '2026-09-30.endive', ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) },
     body: form ? form.toString() : undefined,
   });
   const d = await r.json();
@@ -58,7 +58,7 @@ export async function POST(request) {
   const items = b && Array.isArray(b.items) && b.items.length > 0 && b.items.length <= 40 ? b.items : null;
   if (!items) return json({ error: 'invalid' }, 400);
 
-  const f = new URLSearchParams({ mode: 'payment', locale: 'ko', 'payment_method_types[0]': 'card' });
+  const f = new URLSearchParams({ mode: 'payment', locale: 'ko', 'allowed_payment_method_types[0]': 'card' });
   let sum = 0;
   for (const [i, c] of items.entries()) {
     const p = c && Object.hasOwn(CATALOG, c.id) ? CATALOG[c.id] : null;
