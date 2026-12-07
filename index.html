@@ -106,15 +106,15 @@ footer{padding-bottom:96px!important}@media(max-width:600px){.two{grid-template-
 <dialog id="dDet" aria-label="상품 상세"></dialog><dialog id="dCart" class="side" aria-label="장바구니"></dialog><dialog id="dCo" aria-label="주문"></dialog><dialog id="dOrd" aria-label="주문내역"></dialog>
 <button id="fab" data-ask=""><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>문의하기</button>
 <dialog id="dAsk" aria-labelledby="askT"><div class="dh"><h2 id="askT">문의하기</h2><button class="x" data-close>닫기</button></div>
-<form class="db co" id="askF"><p class="note">문의 기능을 준비하고 있습니다. 지금은 작성해도 전송되지 않습니다.</p>
+<form class="db co" id="askF"><p class="note" data-demo>문의 기능을 준비하고 있습니다. 지금은 작성해도 전송되지 않습니다.</p>
 <label for="aKind">문의 종류</label><select id="aKind"><option>상품</option><option>주문과 배송</option><option>교환과 반품</option><option>기타</option></select>
 <div id="aPBox"><label for="aProd">문의할 상품 (선택)</label><select id="aProd"></select></div>
 <div id="aOBox" hidden><label for="aOrd">주문번호 (선택)</label><select id="aOrd"></select></div>
 <div class="two"><div><label for="aName">이름</label><input id="aName" required maxlength="40" autocomplete="name"></div><div><label for="aMail">답변받을 이메일</label><input id="aMail" type="email" required maxlength="120" autocomplete="email" placeholder="name@example.com"></div></div>
 <div class="lh"><label for="aMsg">문의 내용</label><span class="hint" id="aCnt">0 / 1,000자</span></div><textarea id="aMsg" required maxlength="1000" placeholder="궁금한 점을 적어 주세요"></textarea>
-<label class="rad" style="margin-top:8px"><input type="checkbox" id="aAg" required>문의 답변을 위한 개인정보 수집에 동의합니다</label><p class="hint" style="margin:0">수집 항목은 이름, 이메일, 문의 내용이며 답변에만 사용합니다.</p>
+<label class="rad" style="margin-top:8px"><input type="checkbox" id="aAg" required>문의 답변을 위한 개인정보 수집에 동의합니다</label><p class="hint" style="margin:0">수집 항목은 이름, 이메일, 문의 내용이며 답변에만 사용합니다. 메일 발송 서비스 Resend를 통해 전달됩니다.</p><input id="aWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px!important">
 <p class="err" id="aErr" role="alert" hidden>문의를 보내지 못했습니다. 작성한 내용은 그대로 있으니 잠시 후 다시 시도해 주세요.</p><button class="main wide" id="aGo">문의 보내기</button></form>
-<div class="db" id="askDone" hidden><p class="note">접수 완료 화면 미리보기입니다. 실제로 접수되거나 메일이 발송되지는 않았습니다.</p><h3 tabindex="-1" id="aDoneH">문의가 접수됐습니다</h3><p style="margin:0 0 14px">접수 안내 메일을 <b id="rMail" style="overflow-wrap:anywhere"></b> 주소로 보내드립니다. 메일이 보이지 않으면 스팸함을 확인해 주세요.</p><dl><dt>종류</dt><dd id="rKind"></dd><dt>내용</dt><dd id="rMsg"></dd></dl><button class="main wide" data-close>확인</button></div></dialog>
+<div class="db" id="askDone" hidden><p class="note" data-demo>접수 완료 화면 미리보기입니다. 실제로 접수되거나 메일이 발송되지는 않았습니다.</p><h3 tabindex="-1" id="aDoneH">문의가 접수됐습니다</h3><p style="margin:0 0 14px"><b id="rMail" style="overflow-wrap:anywhere"></b> 주소로 <span id="rText"></span></p><dl><dt>종류</dt><dd id="rKind"></dd><dt>내용</dt><dd id="rMsg"></dd></dl><button class="main wide" data-close>확인</button></div></dialog>
 <div id="toast" popover="manual" role="status"></div>
 <script>{
 const $=i=>document.getElementById(i),won=n=>n.toLocaleString('ko-KR')+'원';
@@ -188,19 +188,23 @@ function checkout(L,direct){buy={L,direct};const x=tot(L);shut();
 function showOrders(done){const d=$('dOrd');shut();
  d.innerHTML=head(done?'주문이 접수됐습니다':'주문내역')+`<div class="db">${orders.length?`<p class="hint" style="margin:0">연습 주문이며 이 브라우저에만 보관됩니다.</p>`+orders.map((o,i)=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="sum"><b data-no="${i}"></b><b data-st="${i}"></b></div><div data-it="${i}"></div><div class="sum"><span data-tt="${i}"></span>${o.st==='상품 준비 중'?`<button class="x" data-cancel="${i}">주문 취소</button>`:''}</div></div>`).join(''):'<p>아직 주문이 없습니다.</p><button class="sub" data-close>상품 둘러보기</button>'}</div>`;
  orders.forEach((o,i)=>{const g=(k,v)=>d.querySelector(`[data-${k}="${i}"]`).textContent=v;g('no',o.no);g('st',o.st);g('it',o.items);g('tt',`${o.date}, ${o.pay}, ${won(o.t)}`)});open(d)}
-// 나중에 이메일 발송을 연결할 곳: 서버로 q를 보내고, 실패하면 throw 하세요.
-// 서버에서 (1) 매장으로 문의 메일, (2) q.email로 접수 안내 메일을 보냅니다. 연결 후 .note 두 곳을 지우세요.
-async function sendInquiry(q){}
+// 문의 발송: functions/api/inquiry.js가 Resend로 메일을 보냅니다. 서버가 없는 곳에서는 미리보기로 동작합니다.
+let live=null,qid='';
+async function checkLive(){if(live)return live;try{const x=await fetch('/api/inquiry',{cache:'no-store'});const d=x.ok?await x.json():null;if(d&&d.ready===true)live=d}catch(e){}document.querySelectorAll('[data-demo]').forEach(n=>n.hidden=!!live);return live}
+const newId=()=>{try{return crypto.randomUUID()}catch(e){return''}};
+async function sendInquiry(q){if(!await checkLive())return{confirmed:true};
+ qid=qid||newId();const x=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...q,id:qid,agree:$('aAg').checked,website:$('aWeb').value}),signal:AbortSignal.timeout(20000)});
+ if(!x.ok)throw new Error(x.status);const d=await x.json();qid='';return d}
 function askBoxes(){const k=$('aKind').value;$('aPBox').hidden=k!=='상품';$('aOBox').hidden=!['주문과 배송','교환과 반품'].includes(k)}
 function ask(id){const pv=id||$('aProd').value,ov=$('aOrd').value;shut();$('askF').hidden=false;$('askDone').hidden=true;$('aErr').hidden=true;
  $('aProd').replaceChildren(new Option('선택 안 함',''),...P.map(p=>new Option(p.name,p.id)));$('aProd').value=pv;
  $('aOrd').replaceChildren(new Option(orders.length?'선택 안 함':'주문내역이 없습니다',''),...orders.map(o=>new Option(`${o.no} (${o.items})`,o.no)));$('aOrd').value=orders.some(o=>o.no===ov)?ov:'';
- if(id)$('aKind').value='상품';askBoxes();open($('dAsk'))}
+ if(id)$('aKind').value='상품';askBoxes();checkLive();open($('dAsk'))}
 async function submitAsk(){const k=$('aKind').value,p=k==='상품'&&by($('aProd').value),o=!$('aOBox').hidden&&$('aOrd').value;
  const q={kind:k,product:p?p.name:'',order:o||'',name:$('aName').value.trim(),email:$('aMail').value.trim(),message:$('aMsg').value.trim()};
  for(const i of['aName','aMsg'])if(!$(i).value.trim()){$(i).value='';$(i).reportValidity();return}
  const b=$('aGo');b.disabled=true;b.textContent='보내는 중';$('aErr').hidden=true;
- try{await sendInquiry(q);$('rMail').textContent=q.email;$('rKind').textContent=[q.kind,q.product||q.order].filter(Boolean).join(', ');$('rMsg').textContent=q.message;$('askF').reset();askBoxes();$('aCnt').textContent='0 / 1,000자';$('askF').hidden=true;$('askDone').hidden=false;$('dAsk').scrollTop=0;$('aDoneH').focus()}
+ try{const d=await sendInquiry(q);$('rText').textContent=d.confirmed?'접수 안내 메일을 보내드립니다. 메일이 보이지 않으면 스팸함을 확인해 주세요.':'답변드리겠습니다.';$('rMail').textContent=q.email;$('rKind').textContent=[q.kind,q.product||q.order].filter(Boolean).join(', ');$('rMsg').textContent=q.message;$('askF').reset();askBoxes();$('aCnt').textContent='0 / 1,000자';$('askF').hidden=true;$('askDone').hidden=false;$('dAsk').scrollTop=0;$('aDoneH').focus()}
  catch(e){$('aErr').hidden=false}
  b.disabled=false;b.textContent='문의 보내기'}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target.tagName==='DIALOG'&&e.target.id!=='dCo'){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}return}const s=t.dataset;
@@ -224,6 +228,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){
 document.addEventListener('change',e=>{if(e.target.id==='opt'){det.o=+e.target.value;dtot()}if(e.target.id==='sort')list();if(e.target.id==='aKind')askBoxes()});
 $('q').addEventListener('input',list);
 $('aMsg').addEventListener('input',e=>$('aCnt').textContent=`${e.target.value.length.toLocaleString()} / 1,000자`);
+$('askF').addEventListener('input',()=>{qid=''});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){list();$('list').scrollIntoView();return}
  if(e.target.id==='askF'){submitAsk();return}
  if(e.target.id!=='coF')return;const n=new Date(),z=v=>String(v).padStart(2,'0'),first=buy.L[0],k=buy.L.length;
