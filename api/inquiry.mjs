@@ -1,16 +1,16 @@
 // 고객 문의를 Resend로 발송하는 서버 기능 (Vercel Functions, 주소: /api/inquiry)
 // Vercel의 Settings > Environment Variables에 넣을 값. 바꾼 뒤에는 다시 배포해야 합니다. 코드에는 절대 적지 않습니다.
 //   RESEND_API_KEY  (비밀) Resend API 키
-//   COMPLAINT_TO    문의를 받을 사장님 이메일 (COMPLIAINT_TO로 적어도 동작합니다)
-//   COMPLAINT_FROM  메일을 보내는 주소. Resend에서 인증한 도메인이어야 합니다. 예: help@내도메인.com
-// COMPLAINT_FROM이 없거나 resend.dev 주소면 테스트 모드: 고객 안내 메일은 보내지 않습니다.
+//   COMPLIANT_TO    문의를 받을 사장님 이메일 
+//   COMPLIANT_FROM  메일을 보내는 주소. Resend에서 인증한 도메인이어야 합니다. 예: help@내도메인.com
+// COMPLIANT_FROM이 없거나 resend.dev 주소면 테스트 모드: 고객 안내 메일은 보내지 않습니다.
 const KINDS = ['상품', '주문과 배송', '교환과 반품', '기타'];
 const SHOP = '멍냥선반';
 const settings = env => {
-  const from = (env.COMPLAINT_FROM || '').trim();
+  const from = (env.COMPLIANT_FROM || env.COMPLAINT_FROM || '').trim();
   return {
     key: (env.RESEND_API_KEY || '').trim(),
-    to: (env.COMPLAINT_TO || env.COMPLIAINT_TO || '').trim(),
+    to: (env.COMPLIANT_TO || env.COMPLAINT_TO || env.COMPLIAINT_TO || '').trim(),
     from: from ? (from.includes('<') ? from : `${SHOP} <${from}>`) : `${SHOP} <onboarding@resend.dev>`,
     confirm: Boolean(from) && !/@resend\.dev>?$/i.test(from),
   };
@@ -40,7 +40,7 @@ export function GET() {
 export async function POST(request) {
   const env = process.env;
   const cfg = settings(env);
-  if (!cfg.key || !cfg.to) console.error('환경변수 없음:', [!cfg.key && 'RESEND_API_KEY', !cfg.to && 'COMPLAINT_TO'].filter(Boolean).join(', '));
+  if (!cfg.key || !cfg.to) console.error('환경변수 없음:', [!cfg.key && 'RESEND_API_KEY', !cfg.to && 'COMPLIANT_TO'].filter(Boolean).join(', '));
   if (!cfg.key || !cfg.to) return json({ error: 'not_ready' }, 503);
   // 우리 쇼핑몰 페이지에서 온 요청만 허용
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
