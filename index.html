@@ -94,10 +94,27 @@ dialog.side{margin:0 0 0 auto;width:min(460px,100vw);max-width:100vw;height:100d
 .wide{width:100%;margin-top:12px}
 form.co label{display:block;font-weight:500;margin-top:12px}form.co input:not([type=radio],[type=checkbox]),form.co select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
 fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}form.co .rad{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}.rad input{width:20px;height:20px;accent-color:var(--btn)}
-#toast{position:fixed;inset:auto 0 24px;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;border:0}
+form.co textarea{display:block;width:100%;min-height:130px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical}
+#fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:20px;z-index:5;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:26px;background:var(--ink);color:var(--bg);border:2px solid var(--bg);font-weight:700}#fab:hover{background:var(--btn);color:#fff}
+#dAsk{width:min(560px,calc(100vw - 24px))}.note{background:var(--pale);border-radius:8px;padding:10px 14px;margin:0;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.lh{display:flex;justify-content:space-between;align-items:end;gap:8px}.err{color:var(--red);font-weight:500;margin:10px 0 0}
+#askDone h3{font-size:28px;margin:8px 0}#askDone dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;border-block:1px solid var(--line);padding-block:12px}#askDone dt{color:var(--soft)}#askDone dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+footer{padding-bottom:96px!important}@media(max-width:600px){.two{grid-template-columns:1fr}}
+#toast{position:fixed;inset:auto 0 88px;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;border:0}
 </style>
-<footer><div class="wrap"><div><h3>배송</h3><p>3만원 이상 무료, 미만은 3,000원입니다. 평일 오후 2시 전 주문은 당일 출고합니다.</p></div><div><h3>교환과 반품</h3><p>받은 날부터 7일 안에 신청할 수 있습니다. 개봉한 사료와 간식은 단순 변심 반품이 어렵습니다.</p></div><div><h3>멍냥선반</h3><p>고양이와 강아지 용품 전문점. 사업자 정보와 고객센터 번호는 정식 오픈 때 안내합니다.</p></div></div></footer>
+<footer><div class="wrap"><div><h3>배송</h3><p>3만원 이상 무료, 미만은 3,000원입니다. 평일 오후 2시 전 주문은 당일 출고합니다.</p></div><div><h3>교환과 반품</h3><p>받은 날부터 7일 안에 신청할 수 있습니다. 개봉한 사료와 간식은 단순 변심 반품이 어렵습니다.</p></div><div><h3>멍냥선반</h3><p>고양이와 강아지 용품 전문점. 사업자 정보와 고객센터 번호는 정식 오픈 때 안내합니다.</p><button class="sub" data-ask="" style="margin-top:10px">문의하기</button></div></div></footer>
 <dialog id="dDet" aria-label="상품 상세"></dialog><dialog id="dCart" class="side" aria-label="장바구니"></dialog><dialog id="dCo" aria-label="주문"></dialog><dialog id="dOrd" aria-label="주문내역"></dialog>
+<button id="fab" data-ask=""><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>문의하기</button>
+<dialog id="dAsk" aria-labelledby="askT"><div class="dh"><h2 id="askT">문의하기</h2><button class="x" data-close>닫기</button></div>
+<form class="db co" id="askF"><p class="note">문의 기능을 준비하고 있습니다. 지금은 작성해도 전송되지 않습니다.</p>
+<label for="aKind">문의 종류</label><select id="aKind"><option>상품</option><option>주문과 배송</option><option>교환과 반품</option><option>기타</option></select>
+<div id="aPBox"><label for="aProd">문의할 상품 (선택)</label><select id="aProd"></select></div>
+<div id="aOBox" hidden><label for="aOrd">주문번호 (선택)</label><select id="aOrd"></select></div>
+<div class="two"><div><label for="aName">이름</label><input id="aName" required maxlength="40" autocomplete="name"></div><div><label for="aMail">답변받을 이메일</label><input id="aMail" type="email" required maxlength="120" autocomplete="email" placeholder="name@example.com"></div></div>
+<div class="lh"><label for="aMsg">문의 내용</label><span class="hint" id="aCnt">0 / 1,000자</span></div><textarea id="aMsg" required maxlength="1000" placeholder="궁금한 점을 적어 주세요"></textarea>
+<label class="rad" style="margin-top:8px"><input type="checkbox" id="aAg" required>문의 답변을 위한 개인정보 수집에 동의합니다</label><p class="hint" style="margin:0">수집 항목은 이름, 이메일, 문의 내용이며 답변에만 사용합니다.</p>
+<p class="err" id="aErr" role="alert" hidden>문의를 보내지 못했습니다. 작성한 내용은 그대로 있으니 잠시 후 다시 시도해 주세요.</p><button class="main wide" id="aGo">문의 보내기</button></form>
+<div class="db" id="askDone" hidden><p class="note">접수 완료 화면 미리보기입니다. 실제로 접수되거나 메일이 발송되지는 않았습니다.</p><h3 tabindex="-1" id="aDoneH">문의가 접수됐습니다</h3><p style="margin:0 0 14px">접수 안내 메일을 <b id="rMail" style="overflow-wrap:anywhere"></b> 주소로 보내드립니다. 메일이 보이지 않으면 스팸함을 확인해 주세요.</p><dl><dt>종류</dt><dd id="rKind"></dd><dt>내용</dt><dd id="rMsg"></dd></dl><button class="main wide" data-close>확인</button></div></dialog>
 <div id="toast" popover="manual" role="status"></div>
 <script>{
 const $=i=>document.getElementById(i),won=n=>n.toLocaleString('ko-KR')+'원';
@@ -156,7 +173,7 @@ function list(){
 const head=t=>`<div class="dh"><h2>${t}</h2><button class="x" data-close>닫기</button></div>`;
 const open=d=>{if(!d.open)d.showModal();d.scrollTop=0},shut=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
 function detail(id){det={id,o:0,n:1};const p=by(id);
- $('dDet').innerHTML=head(p.name)+`<div class="db det"><div class="art" style="background:var(--${p.pet})">${svg(p)}</div><div><p style="margin:0">${p.desc}</p><dl><dt>추천</dt><dd>${p.fit}</dd><dt>${['사료','간식'].includes(p.kind)?'원료':'소재'}</dt><dd>${p.mat}</dd><dt>배송</dt><dd>3만원 이상 무료</dd></dl><label for="opt">옵션</label><select id="opt">${p.opts.map((o,i)=>`<option value="${i}">${o[0]} (${won(p.price+o[1])})</option>`).join('')}</select><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="qty"><button data-dq="-1" aria-label="수량 줄이기">−</button><span id="dn">1</span><button data-dq="1" aria-label="수량 늘리기">+</button></span><span class="big" id="dt"></span></div><div class="acts"><button class="sub" id="dAdd" ${p.out?'disabled':''}>장바구니 담기</button><button class="main" id="dBuy" ${p.out?'disabled':''}>${p.out?'품절':'바로 구매'}</button></div></div></div>`;
+ $('dDet').innerHTML=head(p.name)+`<div class="db det"><div class="art" style="background:var(--${p.pet})">${svg(p)}</div><div><p style="margin:0">${p.desc}</p><dl><dt>추천</dt><dd>${p.fit}</dd><dt>${['사료','간식'].includes(p.kind)?'원료':'소재'}</dt><dd>${p.mat}</dd><dt>배송</dt><dd>3만원 이상 무료</dd></dl><label for="opt">옵션</label><select id="opt">${p.opts.map((o,i)=>`<option value="${i}">${o[0]} (${won(p.price+o[1])})</option>`).join('')}</select><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="qty"><button data-dq="-1" aria-label="수량 줄이기">−</button><span id="dn">1</span><button data-dq="1" aria-label="수량 늘리기">+</button></span><span class="big" id="dt"></span></div><div class="acts"><button class="sub" id="dAdd" ${p.out?'disabled':''}>장바구니 담기</button><button class="main" id="dBuy" ${p.out?'disabled':''}>${p.out?'품절':'바로 구매'}</button></div><button class="x wide" data-ask="${p.id}" style="text-decoration:underline">이 상품 문의하기</button></div></div>`;
  dtot();open($('dDet'))}
 const unit=c=>by(c.id).price+by(c.id).opts[c.o][1];
 function dtot(){$('dn').textContent=det.n;$('dt').textContent=won(unit(det)*det.n)}
@@ -171,10 +188,26 @@ function checkout(L,direct){buy={L,direct};const x=tot(L);shut();
 function showOrders(done){const d=$('dOrd');shut();
  d.innerHTML=head(done?'주문이 접수됐습니다':'주문내역')+`<div class="db">${orders.length?`<p class="hint" style="margin:0">연습 주문이며 이 브라우저에만 보관됩니다.</p>`+orders.map((o,i)=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="sum"><b data-no="${i}"></b><b data-st="${i}"></b></div><div data-it="${i}"></div><div class="sum"><span data-tt="${i}"></span>${o.st==='상품 준비 중'?`<button class="x" data-cancel="${i}">주문 취소</button>`:''}</div></div>`).join(''):'<p>아직 주문이 없습니다.</p><button class="sub" data-close>상품 둘러보기</button>'}</div>`;
  orders.forEach((o,i)=>{const g=(k,v)=>d.querySelector(`[data-${k}="${i}"]`).textContent=v;g('no',o.no);g('st',o.st);g('it',o.items);g('tt',`${o.date}, ${o.pay}, ${won(o.t)}`)});open(d)}
+// 나중에 이메일 발송을 연결할 곳: 서버로 q를 보내고, 실패하면 throw 하세요.
+// 서버에서 (1) 매장으로 문의 메일, (2) q.email로 접수 안내 메일을 보냅니다. 연결 후 .note 두 곳을 지우세요.
+async function sendInquiry(q){}
+function askBoxes(){const k=$('aKind').value;$('aPBox').hidden=k!=='상품';$('aOBox').hidden=!['주문과 배송','교환과 반품'].includes(k)}
+function ask(id){const pv=id||$('aProd').value,ov=$('aOrd').value;shut();$('askF').hidden=false;$('askDone').hidden=true;$('aErr').hidden=true;
+ $('aProd').replaceChildren(new Option('선택 안 함',''),...P.map(p=>new Option(p.name,p.id)));$('aProd').value=pv;
+ $('aOrd').replaceChildren(new Option(orders.length?'선택 안 함':'주문내역이 없습니다',''),...orders.map(o=>new Option(`${o.no} (${o.items})`,o.no)));$('aOrd').value=orders.some(o=>o.no===ov)?ov:'';
+ if(id)$('aKind').value='상품';askBoxes();open($('dAsk'))}
+async function submitAsk(){const k=$('aKind').value,p=k==='상품'&&by($('aProd').value),o=!$('aOBox').hidden&&$('aOrd').value;
+ const q={kind:k,product:p?p.name:'',order:o||'',name:$('aName').value.trim(),email:$('aMail').value.trim(),message:$('aMsg').value.trim()};
+ for(const i of['aName','aMsg'])if(!$(i).value.trim()){$(i).value='';$(i).reportValidity();return}
+ const b=$('aGo');b.disabled=true;b.textContent='보내는 중';$('aErr').hidden=true;
+ try{await sendInquiry(q);$('rMail').textContent=q.email;$('rKind').textContent=[q.kind,q.product||q.order].filter(Boolean).join(', ');$('rMsg').textContent=q.message;$('askF').reset();askBoxes();$('aCnt').textContent='0 / 1,000자';$('askF').hidden=true;$('askDone').hidden=false;$('dAsk').scrollTop=0;$('aDoneH').focus()}
+ catch(e){$('aErr').hidden=false}
+ b.disabled=false;b.textContent='문의 보내기'}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target.tagName==='DIALOG'&&e.target.id!=='dCo'){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}return}const s=t.dataset;
  if('pet'in s){pet=pet===s.pet?'':s.pet;list()}
  else if('kind'in s){kind=s.kind;list();document.querySelector(`[data-kind="${kind}"]`).focus()}
  else if('det'in s)detail(s.det)
+ else if('ask'in s)ask(s.ask)
  else if('add'in s)add(s.add,0,1)
  else if('wish'in s){const on=!wish.includes(s.wish);wish=on?[...wish,s.wish]:wish.filter(w=>w!==s.wish);save('wish',wish);t.setAttribute('aria-pressed',on);if(kind==='찜')list()}
  else if('reset'in s){pet=kind='';$('q').value='';list()}
@@ -188,9 +221,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){
  else if(t.id==='openCart'){drawCart();open($('dCart'))}
  else if(t.id==='goCo')checkout(cart.map(c=>({...c})))
  else if(t.id==='openOrders')showOrders()});
-document.addEventListener('change',e=>{if(e.target.id==='opt'){det.o=+e.target.value;dtot()}if(e.target.id==='sort')list()});
+document.addEventListener('change',e=>{if(e.target.id==='opt'){det.o=+e.target.value;dtot()}if(e.target.id==='sort')list();if(e.target.id==='aKind')askBoxes()});
 $('q').addEventListener('input',list);
+$('aMsg').addEventListener('input',e=>$('aCnt').textContent=`${e.target.value.length.toLocaleString()} / 1,000자`);
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){list();$('list').scrollIntoView();return}
+ if(e.target.id==='askF'){submitAsk();return}
  if(e.target.id!=='coF')return;const n=new Date(),z=v=>String(v).padStart(2,'0'),first=buy.L[0],k=buy.L.length;
  orders.unshift({no:`MN${String(n.getFullYear()).slice(2)}${z(n.getMonth()+1)}${z(n.getDate())}-${z(n.getHours())}${z(n.getMinutes())}${z(n.getSeconds())}`,date:n.toLocaleDateString('ko-KR'),items:buy.L.map(c=>`${by(c.id).name} ${c.n}개`).join(', '),t:tot(buy.L).t,pay:e.target.elements.pay.value,st:'상품 준비 중'});
  save('orders',orders);if(!buy.direct){cart=[];upd()}showOrders(true)});
