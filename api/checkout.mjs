@@ -59,6 +59,7 @@ export async function POST(request) {
   if (!items) return json({ error: 'invalid' }, 400);
 
   const f = new URLSearchParams({ mode: 'payment', locale: 'ko', 'allowed_payment_method_types[0]': 'card' });
+  f.set('branding_settings[display_name]', '멍냥선반'); // 결제창에 보이는 가게 이름
   let sum = 0;
   for (const [i, c] of items.entries()) {
     const p = c && Object.hasOwn(CATALOG, c.id) ? CATALOG[c.id] : null;
