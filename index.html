@@ -183,12 +183,29 @@ const sums=x=>`<div class="sum"><span>상품 금액</span><span class="price">${
 function upd(){save('cart',cart);$('cnt').textContent=cart.reduce((t,c)=>t+c.n,0)}
 function drawCart(){const x=tot(cart);
  $('dCart').innerHTML=head('장바구니')+`<div class="db">${cart.length?`<div class="meter"><i style="width:${Math.min(100,x.s/300)}%"></i></div><span class="hint">${x.f?won(30000-x.s)+' 더 담으면 무료배송':'무료배송이 적용됐습니다'}</span>${cart.map((c,i)=>{const p=by(c.id);return`<div class="ln">${svg(p)}<div><b>${p.name}</b><br><small>${p.opts[c.o][0]}</small><div class="r"><span class="qty"><button data-cq="${i},-1" aria-label="수량 줄이기">−</button><span>${c.n}</span><button data-cq="${i},1" aria-label="수량 늘리기">+</button></span><span class="price">${won(unit(c)*c.n)}</span><button class="x" data-rm="${i}">삭제</button></div></div></div>`}).join('')}<div style="margin-top:16px">${sums(x)}</div><button class="main wide" id="goCo">주문하기</button>`:'<p>아직 담은 상품이 없습니다.</p><button class="sub" data-close>상품 둘러보기</button>'}</div>`}
-function checkout(L,direct){buy={L,direct};const x=tot(L);shut();
- $('dCo').innerHTML=head('주문하기')+`<form class="db co" id="coF"><p class="hint" style="margin:0">연습 주문입니다. 입력한 배송 정보는 저장되거나 전송되지 않습니다.</p><div style="margin:10px 0">${L.map(c=>`<div class="sum"><span>${by(c.id).name}, ${by(c.id).opts[c.o][0]} × ${c.n}</span><span class="price">${won(unit(c)*c.n)}</span></div>`).join('')}</div>${sums(x)}<label for="nm">받는 분</label><input id="nm" required autocomplete="name"><label for="ph">휴대폰 번호</label><input id="ph" required type="tel" autocomplete="tel" pattern="01[0-9][\\- ]?[0-9]{3,4}[\\- ]?[0-9]{4}" title="010-1234-5678 형식으로 입력해 주세요" placeholder="010-1234-5678"><label for="ad">주소</label><input id="ad" required autocomplete="street-address"><label for="ms">배송 메모</label><select id="ms"><option>문 앞에 놓아 주세요</option><option>벨 누르지 말아 주세요. 아이가 놀라요</option><option>경비실에 맡겨 주세요</option></select><fieldset><legend>결제 방법</legend>${['신용카드','간편결제','무통장입금'].map((m,i)=>`<label class="rad"><input type="radio" name="pay" value="${m}" ${i?'':'checked'}>${m}</label>`).join('')}</fieldset><label class="rad"><input type="checkbox" id="ag" required>주문 내용을 확인했습니다</label><button class="main wide">${won(x.t)} 주문하기</button></form>`;open($('dCo'))}
+// Stripe 테스트 결제: api/checkout.mjs가 준비됐을 때만 사용하고, 아니면 기존 연습 주문으로 동작합니다.
+let payReady=false;
+async function checkPay(){if(payReady)return true;try{const x=await fetch('/api/checkout',{cache:'no-store'});payReady=x.ok&&(await x.json()).ready===true}catch(e){}return payReady}
+async function payNow(f){const b=f.querySelector('.main'),er=f.querySelector('.err'),t=b.textContent;b.disabled=true;b.textContent='결제창으로 이동 중';er.hidden=true;
+ try{const x=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:buy.L.map(({id,o,n})=>({id,o,n})),total:tot(buy.L).t,memo:$('ms').value}),signal:AbortSignal.timeout(20000)});
+  const d=await x.json();if(!x.ok||!/^https:\/\/checkout\.stripe\.com\//.test(d.url))throw new Error();
+  save('pend',[{id:d.id,direct:!!buy.direct,items:buy.L.map(c=>`${by(c.id).name} ${c.n}개`).join(', ')}]);location.href=d.url}
+ catch(e){er.hidden=false;b.disabled=false;b.textContent=t}}
+async function payReturn(){const u=new URLSearchParams(location.search),id=u.get('session_id');if(!id&&u.get('pay')!=='cancel')return;
+ const clean=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}};
+ if(!id){clean();toast('결제를 취소했습니다. 장바구니는 그대로 있습니다');return}
+ try{const x=await fetch('/api/checkout?session_id='+encodeURIComponent(id),{cache:'no-store'}),d=await x.json();if(!x.ok)throw new Error();clean();
+  if(!d.paid){toast('결제가 완료되지 않았습니다');return}
+  const p=load('pend',[]).find(p=>p&&p.id===id);
+  if(!orders.some(o=>o.no===d.order)){orders.unshift({no:d.order,date:new Date().toLocaleDateString('ko-KR'),items:p?p.items:'주문 상품',t:d.total,pay:'카드(테스트)',st:'결제 완료'});save('orders',orders);if(p&&!p.direct){cart=[];upd()}}
+  save('pend',[]);showOrders(true)}
+ catch(e){toast('결제 결과를 확인하지 못했습니다. 새로고침해 주세요')}}
+async function checkout(L,direct){await checkPay();buy={L,direct};const x=tot(L);shut();
+ $('dCo').innerHTML=head('주문하기')+`<form class="db co" id="coF"><p class="note">${payReady?"테스트 결제입니다. 실제로 돈이 빠져나가지 않으니 실제 카드 번호는 입력하지 마세요. 배송지는 다음 화면(Stripe)에서 입력합니다.":"연습 주문입니다. 입력한 배송 정보는 저장되거나 전송되지 않습니다."}</p><div style="margin:10px 0">${L.map(c=>`<div class="sum"><span>${by(c.id).name}, ${by(c.id).opts[c.o][0]} × ${c.n}</span><span class="price">${won(unit(c)*c.n)}</span></div>`).join('')}</div>${sums(x)}${payReady?"":`<label for="nm">받는 분</label><input id="nm" required autocomplete="name"><label for="ph">휴대폰 번호</label><input id="ph" required type="tel" autocomplete="tel" pattern="01[0-9][\\- ]?[0-9]{3,4}[\\- ]?[0-9]{4}" title="010-1234-5678 형식으로 입력해 주세요" placeholder="010-1234-5678"><label for="ad">주소</label><input id="ad" required autocomplete="street-address">`}<label for="ms">배송 메모</label><select id="ms"><option>문 앞에 놓아 주세요</option><option>벨 누르지 말아 주세요. 아이가 놀라요</option><option>경비실에 맡겨 주세요</option></select>${payReady?"":`<fieldset><legend>결제 방법</legend>${['신용카드','간편결제','무통장입금'].map((m,i)=>`<label class="rad"><input type="radio" name="pay" value="${m}" ${i?'':'checked'}>${m}</label>`).join('')}</fieldset>`}<label class="rad"><input type="checkbox" id="ag" required>주문 내용을 확인했습니다</label><p class="err" role="alert" hidden>결제창을 열지 못했습니다. 잠시 후 다시 시도해 주세요.</p><button class="main wide">${won(x.t)} ${payReady?"테스트 결제하기":"주문하기"}</button></form>`;open($('dCo'))}
 function showOrders(done){const d=$('dOrd');shut();
- d.innerHTML=head(done?'주문이 접수됐습니다':'주문내역')+`<div class="db">${orders.length?`<p class="hint" style="margin:0">연습 주문이며 이 브라우저에만 보관됩니다.</p>`+orders.map((o,i)=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="sum"><b data-no="${i}"></b><b data-st="${i}"></b></div><div data-it="${i}"></div><div class="sum"><span data-tt="${i}"></span>${o.st==='상품 준비 중'?`<button class="x" data-cancel="${i}">주문 취소</button>`:''}</div></div>`).join(''):'<p>아직 주문이 없습니다.</p><button class="sub" data-close>상품 둘러보기</button>'}</div>`;
+ d.innerHTML=head(done?'주문이 접수됐습니다':'주문내역')+`<div class="db">${orders.length?`<p class="hint" style="margin:0">테스트 주문이며 이 브라우저에만 보관됩니다.</p>`+orders.map((o,i)=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="sum"><b data-no="${i}"></b><b data-st="${i}"></b></div><div data-it="${i}"></div><div class="sum"><span data-tt="${i}"></span>${o.st==='상품 준비 중'?`<button class="x" data-cancel="${i}">주문 취소</button>`:''}</div></div>`).join(''):'<p>아직 주문이 없습니다.</p><button class="sub" data-close>상품 둘러보기</button>'}</div>`;
  orders.forEach((o,i)=>{const g=(k,v)=>d.querySelector(`[data-${k}="${i}"]`).textContent=v;g('no',o.no);g('st',o.st);g('it',o.items);g('tt',`${o.date}, ${o.pay}, ${won(o.t)}`)});open(d)}
-// 문의 발송: functions/api/inquiry.js가 Resend로 메일을 보냅니다. 서버가 없는 곳에서는 미리보기로 동작합니다.
+// 문의 발송: api/inquiry.mjs가 Resend로 메일을 보냅니다. 서버가 없는 곳에서는 미리보기로 동작합니다.
 let live=null,qid='';
 async function checkLive(){if(live)return live;try{const x=await fetch('/api/inquiry',{cache:'no-store'});const d=x.ok?await x.json():null;if(d&&d.ready===true)live=d}catch(e){}document.querySelectorAll('[data-demo]').forEach(n=>n.hidden=!!live);return live}
 const newId=()=>{try{return crypto.randomUUID()}catch(e){return''}};
@@ -226,13 +243,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){
  else if(t.id==='goCo')checkout(cart.map(c=>({...c})))
  else if(t.id==='openOrders')showOrders()});
 document.addEventListener('change',e=>{if(e.target.id==='opt'){det.o=+e.target.value;dtot()}if(e.target.id==='sort')list();if(e.target.id==='aKind')askBoxes()});
-$('q').addEventListener('input',list);
+$('q').addEventListener('input',list);window.addEventListener('pageshow',e=>{if(e.persisted){shut();cart=load('cart',[]);upd()}});
 $('aMsg').addEventListener('input',e=>$('aCnt').textContent=`${e.target.value.length.toLocaleString()} / 1,000자`);
 $('askF').addEventListener('input',()=>{qid=''});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){list();$('list').scrollIntoView();return}
  if(e.target.id==='askF'){submitAsk();return}
- if(e.target.id!=='coF')return;const n=new Date(),z=v=>String(v).padStart(2,'0'),first=buy.L[0],k=buy.L.length;
+ if(e.target.id!=='coF')return;if(payReady){payNow(e.target);return}const n=new Date(),z=v=>String(v).padStart(2,'0'),first=buy.L[0],k=buy.L.length;
  orders.unshift({no:`MN${String(n.getFullYear()).slice(2)}${z(n.getMonth()+1)}${z(n.getDate())}-${z(n.getHours())}${z(n.getMinutes())}${z(n.getSeconds())}`,date:n.toLocaleDateString('ko-KR'),items:buy.L.map(c=>`${by(c.id).name} ${c.n}개`).join(', '),t:tot(buy.L).t,pay:e.target.elements.pay.value,st:'상품 준비 중'});
  save('orders',orders);if(!buy.direct){cart=[];upd()}showOrders(true)});
-upd();list();
+upd();list();payReturn();checkPay();
 }</script></body></html>
